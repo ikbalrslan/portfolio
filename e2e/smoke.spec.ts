@@ -33,4 +33,15 @@ test.describe("@smoke", () => {
     expect(og.status()).toBe(200);
     expect(og.headers()["content-type"]).toContain("image/png");
   });
+
+  test("favicon and Apple touch icon are linked and served", async ({ page, request }) => {
+    await page.goto("/");
+    for (const rel of ["icon", "apple-touch-icon"]) {
+      const href = await page.locator(`head link[rel="${rel}"]`).first().getAttribute("href");
+      expect(href, `${rel} link`).toBeTruthy();
+      const res = await request.get(href!);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toContain("image/png");
+    }
+  });
 });
